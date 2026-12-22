@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f1f5f5" />
+    <meta
+      name="description"
+      content="Explore male and female anatomy in 3D. Separate body systems, inspect structures, and see how the heart, lungs and joints work."
+    />
+    <link rel="icon" href="./atlas.svg" type="image/svg+xml" />
+    <title>Anatomy Atlas · Interactive human anatomy</title>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"><img src="./atlas.svg" alt="" />Anatomy Atlas</a>
+      <button class="searchBtn" data-action="search" aria-label="Search anatomy">
+        <i data-icon="Search"></i><span>Search anatomy</span><kbd>/</kbd>
+      </button>
+      <nav>
+        <button data-action="guide" aria-label="How to use">
+          <i data-icon="CircleHelp"></i><span>How to use</span></button
+        ><button data-action="expand" title="Expand viewer" aria-label="Expand viewer">
+          <i data-icon="Maximize"></i>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <aside class="systems" aria-label="Body systems">
+        <div class="sysTitle">
+          <h2>Body systems</h2>
+          <button class="icon" data-action="layer" title="Combine systems" aria-label="Combine systems">
+            <i data-icon="Layers2"></i>
+          </button>
+        </div>
+        <div id="systemList"></div>
+        <button class="credits" data-action="credits">
+          <i data-icon="BookOpen"></i>Sources &amp; credits
+        </button>
+      </aside>
+      <section id="stage" aria-label="Anatomy viewer">
+        <div id="model">
+          <canvas
+            id="view"
+            tabindex="0"
+            aria-label="Interactive 3D body. Drag to rotate. Use the arrow keys to turn, plus or minus to zoom, and Home to reset."
+          ></canvas>
+          <svg id="leaders" aria-hidden="true"></svg>
+          <div id="labels"></div>
+          <div id="scale"></div>
+        </div>
+        <div id="topbar">
+          <div class="toggle" aria-label="Model">
+            <button data-sex="male" aria-pressed="true"><span>♂</span> Male</button
+            ><button data-sex="female" aria-pressed="false"><span>♀</span> Female</button>
+          </div>
+        </div>
+        <div id="hover"></div>
+        <div id="loading" role="status">
+          <div class="spinning"></div>
+          <b>Loading anatomy</b><progress max="100"></progress>
+        </div>
+        <div class="tools">
+          <button data-action="plus" aria-label="Zoom in" title="Zoom in">
+            <i data-icon="Plus"></i>
+          </button>
+          <button data-action="minus" aria-label="Zoom out" title="Zoom out">
+            <i data-icon="Minus"></i>
+          </button>
+          <hr />
+          <button data-action="fit" title="Fit to view" aria-label="Fit to view">
+            <i data-icon="Scan"></i>
+          </button>
+          <button data-action="reset" title="Reset view" aria-label="Reset view">
+            <i data-icon="RotateCcw"></i>
+          </button>
+        </div>
+        <div class="dock">
+          <div id="adjust" hidden>
+            <label for="apart">Separation</label
+            ><input id="apart" type="range" min="0" max="100" step="1" value="0" /><output for="apart"
+              >0%</output
+            >
+          </div>
+          <div class="actions">
+            <button data-action="explode" class="primary"><i data-icon="Layers3"></i>Explode</button>
+            <button data-action="labels" aria-pressed="true" title="Show or hide labels">
+              <i data-icon="Tag"></i>Labels
+            </button>
+            <button data-action="spin" aria-pressed="false" title="Auto rotate">
+              <i data-icon="Rotate3d"></i>Rotate
+            </button>
+          </div>
+        </div>
+        <div id="status" role="status"></div>
+      </section>
+      <button id="mobileDetails" data-action="info"></button>
+      <div id="shade" hidden></div>
+      <aside id="inspector" aria-label="Anatomy information"></aside>
+    </main>
+    <dialog id="modal"></dialog>
+    <noscript>This viewer needs JavaScript and WebGL 2.</noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
