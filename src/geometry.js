@@ -1,32 +1,56 @@
+import { facialMuscles } from './face.js'
+import { maleAnatomy } from './male.js'
+import { createCardiac } from './cardiac.js'
+import { createBreath } from './breath.js'
+import { finishSurfaces } from './tissue.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import male from 'open-anatomy-3d/models/anatomy-male.glb?url'
 import female from 'open-anatomy-3d/models/anatomy-female.glb?url'
 import { index, memberships, sidedName } from './data.js'
-import { lungSurface } from './lungs.js'
+import { lungSurface, fitLungs } from './lungs.js'
 import { networks, trimBladder, trimHeight } from './networks.js'
 import { createElbow } from './elbow.js'
 
 export const v = (x, y, z) => new T.Vector3(x, y, z)
 const palette = {
-  heart: 0xb52a30,
+  heart: 0xb33837,
   lung_l: 0xdb807c,
   lung_r: 0xdf8c82,
   brain: 0xe8aaa3,
   cerebellum: 0xd58c7c,
   liver: 0x934039,
-  skin: 0x7caebc,
+  skin: 0xd7a784,
+  uterus: 0xd47677,
+  fallopian_tubes: 0xc85e68,
+  vagina: 0xc37372,
+  ovary_l: 0xe5ac73,
+  ovary_r: 0xe5ac73,
+  prostate: 0xb96754,
   stomach: 0xea9682,
   colon: 0xbd655e,
   small_intestine: 0xe19d7b,
   pelvis: 0xe4cfb0,
-  coronary_arteries: 0x922431,
+  coronary_arteries: 0x992324,
   bronchi: 0xe7ccad,
   diaphragm: 0xb64441,
   thyroid: 0xaa629a,
 }
-const override = { skeleton: 0xecd8b5, muscles: 0xb7433d, nerves: 0xec9f19 }
+const muscleTint = {
+  deltoid: 0xb54940,
+  upper_arm_muscles: 0xbe5043,
+  trapezius: 0x983d35,
+  chest_muscles: 0xbd4e45,
+  abdominal_muscles: 0xbb5147,
+  calf: 0xae493c,
+  quadriceps: 0xc25343,
+  shin_muscles: 0xb24b43,
+  forearm_muscles: 0xbd5649,
+  adductors: 0x963731,
+  hamstrings: 0xa43f3a,
+}
+const override = { skeleton: 0xf2e2c7, muscles: 0xac423b, nerves: 0xec9f19 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 export async function loadBody(sex, progress) {
   const { scene } = await loader.loadAsync(sex === 'female' ? female : male, (e) =>
@@ -73,6 +97,27 @@ export async function loadBody(sex, progress) {
     geo.setAttribute('position', points)
     // Recompute into float buffers. The packed source normals round away small face vectors.
     geo.deleteAttribute('normal')
+    if (key === 'reproductive' && sex === 'male') {
+      const colors = {
+        reproductive: 0xc68074,
+        testis: 0xf3c68c,
+        epididymis: 0xad5943,
+        vas_deferens: 0xb55548,
+        seminal_vesicle: 0xdf9f56,
+      }
+      for (const part of maleAnatomy(geo)) {
+        register(
+          part.key,
+          part.label,
+          'reproductive',
+          part.geometry,
+          colors[part.key.replace(/_[lr]$/, '')],
+          part.schematic,
+        )
+      }
+      node.material.dispose()
+      return
+    }
     if (key === 'bladder') trimBladder(geo)
     const female = sex === 'female'
     if (key === 'larynx') trimHeight(geo, female ? 1.335 : 1.43)
@@ -80,7 +125,9 @@ export async function loadBody(sex, progress) {
     const lung = key === 'lung_l' || key === 'lung_r'
     if (lung) trimHeight(geo, female ? 1.1 : 1.17)
     geo.computeVertexNormals()
-    const color = palette[key] ?? override[info.system] ?? info.color
+    if (key === 'skin') softenSurfaceNormals(geo)
+    const color =
+      palette[key] ?? muscleTint[key.replace(/_[lr]$/, '')] ?? override[info.system] ?? info.color
     register(key, info.label, info.system, lung ? lungSurface(sex, key) : geo, color, lung)
     if (lung) {
       const entry = all.get(key)
@@ -102,8 +149,19 @@ export async function loadBody(sex, progress) {
     register(key, label, system, object.geometry, object.material.color, true, description)
     object.material.dispose()
   }
+  register('facial_muscles', 'Facial muscles', 'muscles', facialMuscles(sex, all), 0xffffff, true)
+  all.get('facial_muscles').mesh.material.vertexColors = true
+  fitLungs(all)
   const tall = all.get('skin').box.max.y
-  return { sex, all, tall, flex: createElbow(sex, new Map([...all].map(([k, e]) => [k, e.mesh]))) }
+  return {
+    sex,
+    all,
+    tall,
+    cardiac: createCardiac(sex, all),
+    breathe: createBreath(sex, all),
+    flow: finishSurfaces(sex, all),
+    flex: createElbow(sex, new Map([...all].map(([k, e]) => [k, e.mesh]))),
+  }
 }
 
 const special = {
@@ -153,11 +211,18 @@ export function spread(part, system) {
   else o.set(sign * (0.25 + Math.abs(c.x)), y * 0.92, c.z > 0.01 ? 0.28 : -0.09)
   if (system === 'overview') {
     // Leave a clear channel on both sides of the skeleton for the organs.
-    if (cat === 'muscles') o.x -= 0.26
+    if (cat === 'muscles' && k !== 'diaphragm')
+      o.set(-0.985 + c.x * 0.07, (c.y - 0.86) * 0.06, c.z * 0.12)
+    if (cat === 'vessels' && /_(arm|leg)_[lr]$/.test(k)) o.set(1.0, 0, 0.07)
+    if (cat === 'skeleton') o.set(c.x * 0.45, y, -0.13)
+    if (k === 'skull') o.set(-0.15, 0.2, -0.08)
+    if (k === 'mandible') o.set(-0.15, 0.15, -0.08)
+    if (k === 'teeth') o.set(-0.15, 0.12, 0.12)
+    if (pair === 'ribs') o.set(sign * 0.068, 0.075, -0.16)
+    if (k === 'sternum') o.set(-0.24, 0.28, 0.13)
+    if (k === 'diaphragm') o.set(0.44, -0.48, 0.32)
     if (pair === 'lung') o.x = sign * 0.536
     if (k === 'heart' || k === 'coronary_arteries') o.set(0.37, 0.34, 0.36)
-    if (pair === 'arteries_arm' || pair === 'veins_arm') o.x = 0.65
-    if (pair === 'arteries_leg' || pair === 'veins_leg') o.x = 0.79
     if (k === 'liver') o.x = -0.56
     if (k === 'colon') o.x = -0.52
     if (k === 'small_intestine') o.x = 0.54
@@ -165,6 +230,22 @@ export function spread(part, system) {
     return o
   }
   // Separate local systems at their own scale. Divide adjacent muscles and trunk branches in depth.
+  if (system === 'reproductive') {
+    const offsets = {
+      testis: [sign * 0.044, -0.024, 0.031],
+      epididymis: [sign * 0.074, 0.001, -0.02],
+      vas_deferens: [sign * 0.047, 0.059, -0.011],
+      seminal_vesicle: [sign * 0.022, 0.031, -0.045],
+      prostate: [0, 0.002, 0.025],
+      reproductive: [0, -0.04, 0.07],
+      uterus: [0, 0.014, 0.06],
+      fallopian_tubes: [0, 0.052, -0.04],
+      ovary: [sign * 0.039, 0.001, 0.023],
+      vagina: [0, -0.036, -0.016],
+    }
+    if (offsets[pair]) return v(...offsets[pair])
+  }
+  if (k === 'facial_muscles') return v(0, 0.27, 0.04)
   if (system === 'skeletal') return o.multiplyScalar(0.72)
   if (system === 'muscular')
     return v(c.x * 1.1 + (c.x > 0 ? 0.07 : -0.07), y * 1.6, c.z * 3).addScaledVector(o, 0.22)
@@ -175,28 +256,45 @@ export function spread(part, system) {
   return o.multiplyScalar(system === 'reproductive' ? 0.3 : system === 'urinary' ? 0.42 : 0.56)
 }
 
-// A cutaway shows one muscular side and one skeletal side without moving internal organs.
+// The whole-body view includes both sides. The viewer opens a symmetric
+// anterior window through the torso to expose the organs.
 export function overviewPart(e) {
   const { key: k, category: c } = e
   if (
     c === 'skin' ||
-    [
-      'eye_l',
-      'eye_r',
-      'breast_l',
-      'breast_r',
-      'reproductive',
-      'abdominal_muscles',
-      'sternum',
-      'diaphragm',
-      'ribs_r',
-      'ribs_l',
-      'spinal_cord',
-    ].includes(k)
+    c === 'reproductive' ||
+    ['eye_l', 'eye_r', 'breast_l', 'breast_r', 'spinal_cord'].includes(k)
   )
     return false
-  if (c === 'muscles') return !k.endsWith('_l') && !/chest|intercostals|pelvic|iliopsoas/.test(k)
-  if (c === 'vessels') return !/(arm_r|leg_r|arteries_head|abdomen|pelvis|thorax)/.test(k)
-  if (c === 'lymphatic' || c === 'nervous') return false
-  return true
+  if (c === 'muscles') return !/intercostals|pelvic|iliopsoas/.test(k)
+  if (c === 'vessels') return !/(arteries_head|abdomen|pelvis|thorax)/.test(k)
+  return c !== 'lymphatic' && c !== 'nervous'
+}
+
+// Soften the broad facets from decimation while retaining the original vertices and scale.
+function softenSurfaceNormals(geometry) {
+  const { normal } = geometry.attributes,
+    idx = geometry.index.array
+  const accum = new Float32Array(normal.array.length)
+  const a = v(),
+    b = v()
+  for (let i = 0; i < idx.length; i += 3) {
+    for (let j = 0; j < 3; j++) {
+      const p = idx[i + j],
+        q = idx[i + ((j + 1) % 3)]
+      a.fromBufferAttribute(normal, p)
+      b.fromBufferAttribute(normal, q)
+      if (a.dot(b) < 0.6) continue
+      for (let c = 0; c < 3; c++) {
+        accum[3 * p + c] += normal.array[3 * q + c]
+        accum[3 * q + c] += normal.array[3 * p + c]
+      }
+    }
+  }
+  for (let i = 0; i < normal.count; i++) {
+    a.fromBufferAttribute(normal, i)
+    b.fromArray(accum, i * 3)
+    if (b.lengthSq() > 0) a.lerp(b.normalize(), 0.55).normalize()
+    normal.setXYZ(i, a.x, a.y, a.z)
+  }
 }

@@ -84,3 +84,52 @@ export function lungSurface(sex, key) {
   geo.computeVertexNormals()
   return geo
 }
+
+// Register the illustrated lung bases to the superior surface of the actual
+// diaphragm. A broad, smooth envelope bridges the spaces between source
+// vertices. Lift a whole vertical column together to preserve the basal bowl.
+export function fitLungs(all) {
+  const diaphragm = all.get('diaphragm')
+  const surface = diaphragm.mesh.geometry.attributes.position
+  const crest = diaphragm.box.max.y
+  const samples = []
+  for (let i = 0; i < surface.count; i++) {
+    if (surface.getY(i) > crest - 0.082) {
+      samples.push(surface.getX(i), surface.getY(i), surface.getZ(i))
+    }
+  }
+  for (const key of ['lung_r', 'lung_l']) {
+    const lung = all.get(key)
+    const geo = lung.mesh.geometry
+    const base = lung.box.min.y
+    const span = lung.box.max.y - base
+    const lift = (attribute) => {
+      for (let i = 0; i < attribute.count; i++) {
+        const x = attribute.getX(i),
+          y = attribute.getY(i),
+          z = attribute.getZ(i)
+        const u = Math.min(1, Math.max(0, (y - base) / (span * 0.85)))
+        if (u >= 1) continue
+        let dome = base
+        for (let j = 0; j < samples.length; j += 3) {
+          const dx = x - samples[j],
+            dz = z - samples[j + 2]
+          dome = Math.max(dome, samples[j + 1] - 22 * (dx * dx + dz * dz))
+        }
+        const gap = dome - base - 0.01
+        const amount = 0.5 * (gap + Math.hypot(gap, 0.006)) * (1 - u * u * (3 - 2 * u))
+        attribute.setY(i, y + amount)
+      }
+      attribute.needsUpdate = true
+    }
+    for (const g of [geo, lung.airways.geometry]) {
+      lift(g.attributes.position)
+      g.computeVertexNormals()
+      g.computeBoundingBox()
+      g.computeBoundingSphere()
+    }
+    lung.box = geo.boundingBox
+    lung.box.getCenter(lung.center)
+    lung.box.getSize(lung.size)
+  }
+}

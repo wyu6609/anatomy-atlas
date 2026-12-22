@@ -54,11 +54,22 @@
             <button data-sex="male" aria-pressed="true"><span>♂</span> Male</button
             ><button data-sex="female" aria-pressed="false"><span>♀</span> Female</button>
           </div>
+          <div id="surface" aria-label="Anatomy layers">
+            <button data-surface="skin" aria-pressed="true">Skin</button>
+            <button data-surface="muscular" aria-pressed="false">Muscles</button>
+            <button data-surface="cutaway" aria-pressed="false">Cutaway</button>
+            <button data-surface="reproductive" aria-pressed="false">Reproductive</button>
+          </div>
         </div>
         <div id="hover"></div>
         <div id="loading" role="status">
           <div class="spinning"></div>
           <b>Loading anatomy</b><progress max="100"></progress>
+        </div>
+        <div id="reconnect" hidden role="alert">
+          <strong>Restoring the 3D view</strong>
+          <p>If the model stays blank, reload the atlas.</p>
+          <button class="primary" data-action="reload">Reload</button>
         </div>
         <div class="tools">
           <button data-action="plus" aria-label="Zoom in" title="Zoom in">
@@ -76,6 +87,16 @@
           </button>
         </div>
         <div class="dock">
+          <div id="playback" hidden aria-label="Motion controls">
+            <button data-action="togglePlay" aria-label="Pause motion"></button>
+            <span id="motionPhase"></span>
+            <button data-action="speed" title="Change playback speed" aria-label="Change playback speed">
+              1×
+            </button>
+            <button data-action="stop" aria-label="End motion" title="End motion">
+              <i data-icon="X"></i>
+            </button>
+          </div>
           <div id="adjust" hidden>
             <label for="apart">Separation</label
             ><input id="apart" type="range" min="0" max="100" step="1" value="0" /><output for="apart"
@@ -94,7 +115,10 @@
         </div>
         <div id="status" role="status"></div>
       </section>
-      <button id="mobileDetails" data-action="info"></button>
+      <div id="mobileSummary">
+        <button id="mobileDetails" data-action="info"></button
+        ><button data-action="quickPlay" hidden></button>
+      </div>
       <div id="shade" hidden></div>
       <aside id="inspector" aria-label="Anatomy information"></aside>
     </main>

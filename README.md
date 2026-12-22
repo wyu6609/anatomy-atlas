@@ -1,14 +1,15 @@
 # Anatomy Atlas
 
-Explore 11 body systems on interactive male and female 3D models. Separate structures with **Explode**, combine systems, or isolate an organ to learn what it does.
+Explore 11 body systems on interactive adult male and female models. Start with the skin, reveal the full musculature or open a cutaway. Use **Explode** to separate structures and **Assemble** to return them to the body.
 
-[Open the atlas](https://wyu6609.github.io/anatomy-atlas/) · [Exploded view](https://wyu6609.github.io/anatomy-atlas/?exploded) · [Explore the nervous system](https://wyu6609.github.io/anatomy-atlas/?sex=female&system=nervous)
+[Open the atlas](https://wyu6609.github.io/anatomy-atlas/) · [Exploded view](https://wyu6609.github.io/anatomy-atlas/?exploded) · [Chest motion](https://wyu6609.github.io/anatomy-atlas/?layer=cutaway&motion&speed=0.5)
 
 ## Explore
 
 - Drag to rotate. Scroll or pinch to zoom. Use two fingers or the right mouse button to pan.
 - Select a label or press `/` to search. On a phone, tap the title below the model for details.
-- Play a motion study for breathing, heartbeat or elbow flexion. Guided sequences highlight pathways such as digestion and nerve signaling.
+- Tap **Play** for breathing, heartbeat or elbow flexion. Change the playback rate to half or quarter speed, or pause to study a pose.
+- Open the reproductive system on the [female](https://wyu6609.github.io/anatomy-atlas/?sex=female&system=reproductive) or [male](https://wyu6609.github.io/anatomy-atlas/?sex=male&system=reproductive) model. Select any labeled structure for details.
 
 The atlas runs in a WebGL 2 browser. It loads each model on demand.
 

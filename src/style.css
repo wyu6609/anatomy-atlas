@@ -1015,13 +1015,21 @@ dialog::backdrop,
     z-index: 8;
     inset: 0;
   }
-  #mobileDetails {
+  #mobileSummary {
     display: flex;
+    align-items: center;
+    gap: 12px;
     padding: 11px 17px calc(12px + env(safe-area-inset-bottom));
     gap: 11px;
     border-top: 1px solid var(--line);
     text-align: left;
     flex-shrink: 0;
+  }
+  #mobileDetails {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    text-align: left;
   }
   #mobileDetails span:nth-child(2) {
     display: flex;
@@ -1161,7 +1169,7 @@ dialog::backdrop,
   .systems {
     height: 45px;
   }
-  #mobileDetails {
+  #mobileSummary {
     position: absolute;
     right: 8px;
     bottom: 9px;
@@ -1252,5 +1260,195 @@ dialog::backdrop,
   }
   .tools [data-action='fit'] {
     right: 40px;
+  }
+}
+
+#mobileSummary,
+.wide #mobileSummary {
+  display: none;
+}
+@media (max-width: 960px) {
+  #mobileSummary {
+    display: flex;
+  }
+  #mobileDetails .round {
+    flex-shrink: 0;
+  }
+  #mobileSummary [data-action='quickPlay'] {
+    font-size: 13px;
+    background: var(--brand);
+    color: #fff;
+    height: 36px;
+    padding: 0 15px;
+    border-radius: 20px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  #mobileSummary [data-action='quickPlay'] svg {
+    fill: currentColor;
+  }
+}
+@media (max-width: 960px) and (max-height: 555px) {
+  #mobileSummary [data-action='quickPlay'] {
+    display: none;
+  }
+}
+#reconnect {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  background: #f0f6f6;
+  z-index: 6;
+}
+#reconnect button {
+  border-radius: 10px;
+  padding: 10px 16px;
+}
+#model[data-phase]::after {
+  display: none;
+}
+#playback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fffffffa;
+  box-shadow: var(--shadow);
+  padding: 6px;
+  border: 1px solid #dce5e5;
+  border-radius: 15px;
+  width: 100%;
+}
+#playback button {
+  height: 32px;
+  min-width: 32px;
+  border-radius: 10px;
+  color: var(--deep);
+}
+#playback button:hover {
+  background: var(--wash);
+}
+#playback [data-action='togglePlay'] {
+  background: var(--brand);
+  color: white;
+  border-radius: 50%;
+}
+#playback [data-action='togglePlay'] svg {
+  fill: white;
+}
+#playback [data-action='speed'] {
+  font-size: 12px;
+  background: var(--wash);
+  width: 50px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 670;
+}
+#motionPhase {
+  color: var(--deep);
+  font-size: 12px;
+  font-weight: 630;
+  flex: 1;
+  padding-left: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#stage:has(#playback:not([hidden])) #model {
+  bottom: 145px;
+}
+@media (max-width: 960px) {
+  #stage:has(#playback:not([hidden])) #model {
+    bottom: 125px;
+  }
+}
+@media (max-width: 960px) and (max-height: 555px) {
+  #stage:has(#playback:not([hidden])) #model {
+    bottom: 110px;
+  }
+}
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+}
+#surface {
+  background: #fffffffa;
+  border: 1px solid #dce5e5;
+  box-shadow: var(--shadow);
+  padding: 4px;
+  display: flex;
+  border-radius: 24px;
+  gap: 2px;
+}
+#surface button {
+  font-size: 13px;
+  border-radius: 19px;
+  min-height: 34px;
+  padding: 0 14px;
+  color: #455f68;
+}
+#surface button:hover {
+  background: #f1f6f5;
+  color: var(--brand);
+}
+#surface button[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--deep);
+  font-weight: 680;
+}
+@media (min-width: 961px) and (max-width: 1150px) {
+  #topbar {
+    gap: 5px;
+  }
+  #surface button,
+  .toggle button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 700px) and (min-height: 556px), (min-width: 961px) and (max-width: 1020px) {
+  #topbar {
+    flex-direction: column;
+    gap: 8px;
+  }
+  #surface {
+    padding: 3px;
+  }
+  #surface button {
+    padding: 0 12px;
+    font-size: 12px;
+    min-height: 29px;
+  }
+  #model {
+    top: 99px;
+  }
+}
+@media (max-width: 355px) {
+  #surface button {
+    padding: 0 9px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 960px) and (max-height: 555px) {
+  #topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  #surface {
+    flex-direction: column;
+    padding: 3px;
+    border-radius: 12px;
+    align-items: stretch;
+  }
+  #surface button {
+    padding: 0 5px;
+    min-height: 24px;
+    font-size: 10px;
   }
 }

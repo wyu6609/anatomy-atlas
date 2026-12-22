@@ -767,10 +767,44 @@ add(
 )
 add(
   'reproductive',
-  'Male reproductive organs',
-  'The testes make sperm and testosterone. Sperm mature in the epididymis, then travel through the vas deferens.',
-  ['testis', 'testes', 'epididymis', 'vas deferens', 'seminal vesicle'],
+  'Penis',
+  'The urethra passes through the penis. It carries urine from the bladder or semen from the reproductive tract at different times.',
+  ['penile shaft', 'glans'],
   'male',
+)
+add(
+  'testis*',
+  'Testes',
+  'The two testes are held in the scrotum. Their tiny seminiferous tubules produce sperm. Other cells make testosterone.',
+  ['testis', 'testicle', 'testicles', 'scrotum'],
+  'male',
+)
+add(
+  'epididymis*',
+  'Epididymides',
+  'A tightly coiled tube on each testis stores sperm as they mature. It connects the testis to the vas deferens.',
+  ['epididymis'],
+  'male',
+)
+add(
+  'vas_deferens*',
+  'Vasa deferentia',
+  'Each vas deferens carries sperm from the epididymis toward an ejaculatory duct.',
+  ['vas deferens', 'sperm duct'],
+  'male',
+)
+add(
+  'seminal_vesicle*',
+  'Seminal vesicles',
+  'These paired glands lie behind the bladder and add nutrient-rich fluid to semen.',
+  ['seminal vesicle'],
+  'male',
+)
+add(
+  'facial_muscles',
+  'Facial muscles',
+  'Muscles around the eyes and mouth move the eyelids and lips. Other muscles of the face raise the eyebrows and help move the jaw.',
+  ['forehead', 'jaw muscles', 'face'],
 )
 add(
   'prostate',
@@ -790,8 +824,9 @@ export const lessons = {
   overview: {
     name: 'Whole body',
     source: 0,
-    summary: 'A single step takes several organ systems working together.',
-    how: 'Nerves signal leg muscles to pull on bones, while the heart and lungs supply oxygen to those muscles. Sensory signals help the brain adjust the next step.',
+    summary:
+      'Switch between skin, muscles and internal organs. Play the chest study to see breathing and heartbeat together.',
+    how: 'The diaphragm descends and the ribs lift as you breathe in. Oxygen moves from the lungs into blood, which returns to the left side of the heart. Each contraction then sends blood out to the body.',
     fact: 'Some organs belong to several systems. The pancreas helps digest food and regulate blood sugar.',
     parts: select('brain', 'heart', 'lung', 'liver', 'stomach', 'kidney', 'pelvis', 'femur'),
   },
@@ -821,6 +856,7 @@ export const lessons = {
     how: 'To lift a cup, motor nerves activate muscles at the front of your upper arm. Protein strands slide past each other inside each muscle fiber, generating a pull that bends the elbow.',
     fact: 'Muscles can produce force while lengthening, as your thighs do when you walk downstairs.',
     parts: select(
+      'facial_muscles',
       'deltoid',
       'trapezius',
       'chest_muscles',
@@ -938,7 +974,19 @@ export const lessons = {
     summary: 'Hormones coordinate egg development, ovulation and sperm production.',
     how: 'The testes produce sperm, and the ovaries release egg cells during ovulation. If a sperm fertilizes an egg, the resulting embryo can travel to the uterus and implant in its lining.',
     fact: 'Fertilization usually occurs in a fallopian tube. Implantation typically occurs in the uterus.',
-    parts: select('ovary', 'fallopian_tubes', 'uterus', 'vagina', 'breast', 'reproductive', 'prostate'),
+    parts: select(
+      'ovary',
+      'fallopian_tubes',
+      'uterus',
+      'vagina',
+      'breast',
+      'testis',
+      'epididymis',
+      'vas_deferens',
+      'seminal_vesicle',
+      'prostate',
+      'reproductive',
+    ),
   },
   integumentary: {
     name: 'Integumentary',
